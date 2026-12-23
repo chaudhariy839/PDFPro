@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}PDFPro | Preview{% endblock %}
+
+{% block content %}
+
+<section class="preview-page">
+    <a href="{{ url_for('home') }}" class="back-link">← Back to Home</a>
+
+    <div class="preview-heading">
+        <div>
+            <h1>PDF Preview</h1>
+            <p>{{ filename }}</p>
+        </div>
+
+        {% if source == "processed" %}
+            <a class="primary-button"
+               href="{{ url_for('download', filename=filename) }}">
+                Download PDF
+            </a>
+        {% else %}
+            <a class="primary-button"
+               href="{{ url_for('view_pdf', source=source, filename=filename) }}"
+               target="_blank">
+                Open PDF
+            </a>
+        {% endif %}
+    </div>
+
+    <iframe
+        class="pdf-frame"
+        src="{{ url_for('view_pdf', source=source, filename=filename) }}"
+        title="PDF Preview">
+    </iframe>
+</section>
+
+{% endblock %}

@@ -1,0 +1,199 @@
+
+{% extends "base.html" %}
+
+{% block title %}PDFPro | Document Editor{% endblock %}
+
+{% block content %}
+<div class="pro-editor">
+
+    <aside class="editor-sidebar">
+        <h2>PDF<span>Pro</span></h2>
+        <p>DOCUMENT STUDIO</p>
+
+        <a href="{{ url_for('home') }}">← Dashboard</a>
+        <a class="active" href="{{ url_for('editor') }}">Document Editor</a>
+        <a href="{{ url_for('history') }}">Download History</a>
+
+        <div class="sidebar-bottom">
+            Professional PDF editing
+        </div>
+    </aside>
+
+    <main class="editor-main">
+
+        <header class="editor-header">
+            <div>
+                <h1>Document Editor</h1>
+                <p>Edit your PDF paragraphs in a clean workspace.</p>
+            </div>
+            <a href="{{ url_for('home') }}" class="editor-back">Back to Home</a>
+        </header>
+
+        {% if paragraphs is none %}
+
+        <section class="editor-upload">
+            <div class="upload-icon">PDF</div>
+            <h2>Start editing your document</h2>
+            <p>Upload a text-based PDF to edit its paragraphs.</p>
+
+            <form action="{{ url_for('editor_load') }}"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                <input type="file"
+                       name="file"
+                       accept=".pdf,application/pdf"
+                       required>
+
+                <button type="submit" class="editor-primary">
+                    Open PDF Editor
+                </button>
+            </form>
+        </section>
+
+        {% else %}
+
+        <section class="document-toolbar">
+            <button type="button" onclick="formatText('bold')"><b>B</b></button>
+            <button type="button" onclick="formatText('italic')"><i>I</i></button>
+            <button type="button" onclick="formatText('underline')"><u>U</u></button>
+
+            <span class="toolbar-divider"></span>
+
+            <label>Font size</label>
+            <select id="fontSize" onchange="changeFontSize(this.value)">
+                <option value="10">10</option>
+                <option value="11" selected>11</option>
+                <option value="12">12</option>
+                <option value="14">14</option>
+                <option value="16">16</option>
+                <option value="18">18</option>
+                <option value="24">24</option>
+            </select>
+
+            <button type="button" onclick="formatText('justifyLeft')">Left</button>
+            <button type="button" onclick="formatText('justifyCenter')">Center</button>
+            <button type="button" onclick="formatText('justifyRight')">Right</button>
+        </section>
+
+        <section class="document-workspace">
+            <div class="document-page">
+                <div class="document-page-heading">
+                    <span>PDFPRO DOCUMENT</span>
+                    <span>EDIT MODE</span>
+                </div>
+
+                <div id="editableDocument">
+                    {% for paragraph in paragraphs %}
+                    <p class="editable-paragraph"
+                       contenteditable="true"
+                       data-font-size="11">{{ paragraph.text }}</p>
+                    {% endfor %}
+                </div>
+
+                <button type="button"
+                        class="add-paragraph"
+                        onclick="addParagraph()">
+                    + Add Paragraph
+                </button>
+            </div>
+        </section>
+
+        <footer class="editor-footer">
+            <span id="saveStatus">Changes are not saved yet</span>
+
+            <button type="button"
+                    class="editor-primary"
+                    onclick="saveDocument()">
+                Save and Download PDF
+            </button>
+        </footer>
+
+        <div id="editorMessage"></div>
+
+        {% endif %}
+
+    </main>
+</div>
+
+<script>
+function formatText(command) {
+    document.execCommand(command, false, null);
+}
+
+function changeFontSize(size) {
+    const selection = window.getSelection();
+
+    if (!selection.rangeCount || selection.isCollapsed) {
+        alert("Select some text first.");
+        return;
+    }
+
+    document.execCommand("fontSize", false, "7");
+
+    document.querySelectorAll("#editableDocument font[size='7']")
+        .forEach(element => {
+            element.removeAttribute("size");
+            element.style.fontSize = size + "px";
+        });
+}
+
+function addParagraph() {
+    const paragraph = document.createElement("p");
+
+    paragraph.className = "editable-paragraph";
+    paragraph.contentEditable = "true";
+    paragraph.dataset.fontSize = "11";
+    paragraph.innerText = "Write your new paragraph here...";
+
+    document.getElementById("editableDocument").appendChild(paragraph);
+    paragraph.focus();
+}
+
+async function saveDocument() {
+    const paragraphs = [];
+
+    document.querySelectorAll(
+        "#editableDocument .editable-paragraph"
+    ).forEach(element => {
+        paragraphs.push({
+            text: element.innerText.trim(),
+            font_size: element.dataset.fontSize || 11
+        });
+    });
+
+    const status = document.getElementById("saveStatus");
+    const message = document.getElementById("editorMessage");
+
+    status.innerText = "Creating your PDF...";
+    message.innerText = "";
+
+    try {
+        const response = await fetch("{{ url_for('editor_save') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ paragraphs: paragraphs })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Could not create PDF.");
+        }
+
+        status.innerText = "PDF successfully created.";
+
+        message.innerHTML =
+            '<a href="' + result.download_url + '" class="editor-primary">Download PDF</a> ' +
+            '<a href="' + result.preview_url + '" class="editor-secondary">Preview PDF</a>';
+
+    } catch (error) {
+        status.innerText = "Could not save PDF.";
+        message.innerText = error.message;
+    }
+}
+</script>
+
+{% endblock %}

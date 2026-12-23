@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}PDFPro | PDF Tool{% endblock %}
+
+{% block content %}
+
+<section class="tool-page">
+    <a href="{{ url_for('home') }}" class="back-link">← Back to Home</a>
+
+    {% if tool == "merge" %}
+        <h1>Merge PDF</h1>
+        <p>Choose two or more PDF files to combine them.</p>
+
+        <form method="POST" enctype="multipart/form-data" class="form-card">
+            <label>Select PDF files</label>
+            <input type="file" name="files" accept=".pdf,application/pdf"
+                   multiple required>
+            <button type="submit">Merge PDFs</button>
+        </form>
+
+    {% elif tool == "split" %}
+        <h1>Split PDF</h1>
+        <p>Extract the pages you need from a PDF.</p>
+
+        <form method="POST" enctype="multipart/form-data" class="form-card">
+            <label>Select PDF</label>
+            <input type="file" name="file" accept=".pdf,application/pdf" required>
+
+            <label>Page numbers or ranges</label>
+            <input type="text" name="pages" placeholder="Example: 1-3,5,7"
+                   required>
+
+            <small>Use page numbers starting from 1.</small>
+            <button type="submit">Extract Pages</button>
+        </form>
+
+    {% elif tool == "reorder" %}
+        <h1>Reorder PDF Pages</h1>
+        <p>Enter every page number in the new order.</p>
+
+        <form method="POST" enctype="multipart/form-data" class="form-card">
+            <label>Select PDF</label>
+            <input type="file" name="file" accept=".pdf,application/pdf" required>
+
+            <label>New page order</label>
+            <input type="text" name="order" placeholder="Example: 3,1,2,4"
+                   required>
+
+            <small>Use each page number exactly once. For a 4-page PDF, enter
+                all four numbers.</small>
+            <button type="submit">Reorder Pages</button>
+        </form>
+
+    {% elif tool == "edit" %}
+        <h1>Add Text to PDF</h1>
+        <p>Add a simple text stamp to a selected page.</p>
+
+        <form method="POST" enctype="multipart/form-data" class="form-card">
+            <label>Select PDF</label>
+            <input type="file" name="file" accept=".pdf,application/pdf" required>
+
+            <label>Text to add</label>
+            <input type="text" name="text" placeholder="Enter your text"
+                   maxlength="200" required>
+
+            <label>Page number</label>
+            <input type="number" name="page" min="1" value="1" required>
+
+            <label>Horizontal position (X)</label>
+            <input type="number" name="x" min="0" value="50" required>
+
+            <label>Vertical position (Y)</label>
+            <input type="number" name="y" min="0" value="80" required>
+
+            <small>Coordinates are measured in PDF points from the top-left
+                area of the page.</small>
+            <button type="submit">Add Text</button>
+        </form>
+
+    {% elif tool == "compress" %}
+        <h1>Compress PDF</h1>
+        <p>Optimize your PDF document.</p>
+
+        <form method="POST" enctype="multipart/form-data" class="form-card">
+            <label>Select PDF</label>
+            <input type="file" name="file" accept=".pdf,application/pdf" required>
+            <button type="submit">Optimize PDF</button>
+        </form>
+
+    {% elif tool == "convert" %}
+        <h1>Convert Files</h1>
+        <p>Choose the conversion you want to perform.</p>
+
+        <form method="POST" enctype="multipart/form-data" class="form-card">
+            <label>Conversion type</label>
+            <select name="conversion_type" id="conversionType" required>
+                <option value="pdf_to_png">PDF to PNG (first page)</option>
+                <option value="images_to_pdf">JPG/PNG images to PDF</option>
+            </select>
+
+            <div id="pdfInput">
+                <label>Select PDF</label>
+                <input type="file" name="file" id="pdfFile"
+                       accept=".pdf,application/pdf">
+            </div>
+
+            <div id="imageInput" hidden>
+                <label>Select JPG or PNG images</label>
+                <input type="file" name="images" id="imageFiles"
+                       accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple>
+            </div>
+
+            <button type="submit">Convert File</button>
+        </form>
+    {% endif %}
+</section>
+
+{% endblock %}

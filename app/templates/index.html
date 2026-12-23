@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}PDFPro | Home{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <p class="eyebrow">YOUR ONLINE PDF TOOLKIT</p>
+    <h1>All your PDF tools in <span>one place.</span></h1>
+    <p>Upload, organize, convert and manage your PDF documents easily.</p>
+
+    <form action="{{ url_for('upload') }}" method="POST"
+          enctype="multipart/form-data" class="upload-box">
+        <input type="file" name="file" accept=".pdf,application/pdf" required>
+        <button type="submit">Upload PDF</button>
+    </form>
+    <small>PDF files only · Maximum file size: 30 MB</small>
+</section>
+
+<section class="section">
+    <div class="section-heading">
+        <h2>Explore PDF tools</h2>
+        <p>Select a tool to get started.</p>
+    </div>
+
+    <div class="tool-grid">
+
+        <a href="{{ url_for('merge') }}" class="tool-card">
+            <div class="tool-icon">＋</div>
+            <h3>Merge PDF</h3>
+            <p>Combine multiple PDF files into one document.</p>
+        </a>
+
+        <a href="{{ url_for('split') }}" class="tool-card">
+            <div class="tool-icon">✂</div>
+            <h3>Split PDF</h3>
+            <p>Extract selected pages from a PDF.</p>
+        </a>
+
+        <a href="{{ url_for('edit') }}" class="tool-card">
+            <div class="tool-icon">✎</div>
+            <h3>Edit PDF</h3>
+            <p>Add a text stamp to a selected PDF page.</p>
+        </a>
+
+        <a href="{{ url_for('reorder') }}" class="tool-card">
+            <div class="tool-icon">↕</div>
+            <h3>Reorder Pages</h3>
+            <p>Change the order of pages in your PDF.</p>
+        </a>
+
+        <a href="{{ url_for('compress') }}" class="tool-card">
+            <div class="tool-icon">⇩</div>
+            <h3>Compress PDF</h3>
+            <p>Optimize a PDF file to reduce its size where possible.</p>
+        </a>
+
+        <a href="{{ url_for('convert') }}" class="tool-card">
+            <div class="tool-icon">⇄</div>
+            <h3>Convert PDF</h3>
+            <p>Convert a PDF page to PNG or images to PDF.</p>
+        </a>
+
+        <a href="{{ url_for('history') }}" class="tool-card">
+            <div class="tool-icon">◷</div>
+            <h3>Download History</h3>
+            <p>View and download PDFs created with PDFPro.</p>
+        </a>
+
+    </div>
+</section>
+
+{% endblock %}

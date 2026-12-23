@@ -1,0 +1,72 @@
+
+{% extends "base.html" %}
+
+{% block title %}PDFPro | Download History{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <a href="{{ url_for('home') }}" class="back-link">
+        ← Back to Home
+    </a>
+
+    <h1>Download History</h1>
+    <p>Your processed PDF files are listed below.</p>
+
+    {% if files %}
+
+        <div class="history-list">
+
+            {% for file in files %}
+
+                <div class="history-item">
+
+                    <div>
+                        <h3>{{ file.name }}</h3>
+                        <p>{{ file.size }} KB</p>
+                    </div>
+
+                    <div class="history-actions">
+
+                        <a
+                            class="secondary-button"
+                            href="{{ url_for('preview', source='processed', filename=file.name) }}"
+                        >
+                            Preview
+                        </a>
+
+                        <a
+                            class="primary-button"
+                            href="{{ url_for('download', filename=file.name) }}"
+                        >
+                            Download
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <h3>No processed PDFs yet</h3>
+
+            <p>Use one of the PDF tools to create your first file.</p>
+
+            <a href="{{ url_for('home') }}" class="primary-button">
+                Explore Tools
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

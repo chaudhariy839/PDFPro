@@ -1,0 +1,52 @@
+
+{% extends "base.html" %}
+
+{% block title %}PDFPro | Compress PDF{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <a href="{{ url_for('home') }}" class="back-link">
+        ← Back to Home
+    </a>
+
+    <h1>Compress PDF</h1>
+
+    <p>Reduce your PDF file size with a target of 1024 KB (1 MB).</p>
+
+    <div class="tool-card">
+
+        <form action="{{ url_for('compress') }}"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <label for="file">
+                Select your PDF
+            </label>
+
+            <input
+                type="file"
+                id="file"
+                name="file"
+                accept=".pdf,application/pdf"
+                required
+            >
+
+            <div class="compression-target">
+                <h3>Target file size</h3>
+                <h2>1024 KB</h2>
+                <p>Maximum target size: 1 MB</p>
+            </div>
+
+            <button type="submit" class="primary-button">
+                Compress PDF
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,73 @@
+
+{% extends "base.html" %}
+
+{% block title %}PDFPro | Compression Result{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <a href="{{ url_for('compress') }}" class="back-link">
+        ← Compress Another PDF
+    </a>
+
+    <h1>Compression Result</h1>
+
+    <p>{{ message }}</p>
+
+    <div class="tool-card">
+
+        <h3>Original PDF Size</h3>
+        <h2>{{ original_size }} KB</h2>
+
+        <hr>
+
+        <h3>Compressed PDF Size</h3>
+        <h2>{{ compressed_size }} KB</h2>
+
+        <hr>
+
+        <h3>Size Reduction</h3>
+        <h2>{{ reduction }}%</h2>
+
+        {% if target_reached %}
+            <p class="success-message">
+                Target of 1024 KB achieved.
+            </p>
+        {% else %}
+            <p class="warning-message">
+                Target of 1024 KB was not achieved.
+                This is the smallest result found.
+            </p>
+        {% endif %}
+
+        <div class="history-actions">
+
+            <a
+                class="secondary-button"
+                href="{{ url_for('preview', source='processed', filename=filename) }}"
+            >
+                Preview PDF
+            </a>
+
+            <a
+                class="primary-button"
+                href="{{ url_for('download', filename=filename) }}"
+            >
+                Download PDF
+            </a>
+
+        </div>
+
+    </div>
+
+    <p>
+        <a href="{{ url_for('history') }}">
+            View Download History
+        </a>
+    </p>
+
+</section>
+
+{% endblock %}
+
